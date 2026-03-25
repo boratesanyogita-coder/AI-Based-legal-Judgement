@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Legal Judgment Analyzer</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+
+/* your styles unchanged */
+
+canvas { 
+    max-height: 300px; 
+}
+
+.dashboard-grid { 
+    display: grid; 
+    grid-template-columns: repeat(4, 1fr); 
+    gap: 15px; 
+    margin-top: 20px; 
+}
+
+.dash-card { 
+    background: white; 
+    padding: 20px; 
+    border-radius: 8px; 
+    border-left: 6px solid #f1df7a; 
+    box-shadow: 0 0 8px rgba(0,0,0,0.1);
+}
+
+.dash-card h4 { 
+    margin-bottom: 8px; 
+    color: #333; 
+}
+
+.dash-card p { 
+    font-size: 24px; 
+    font-weight: bold; 
+    color: #1f1f1f;
+}
+
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    font-family: "Segoe UI", sans-serif;
+}
+
+body { 
+    display: flex; 
+    height: 100vh; 
+    background: #f4f6f8; 
+}
+
+.sidebar { 
+    width: 260px; 
+    background: #1f1f1f; 
+    color: #f1df7a; 
+    padding: 20px;
+}
+
+.sidebar h2 { 
+    margin-bottom: 30px; 
+    color: #f1df7a;
+}
+
+.sidebar ul { 
+    list-style: none;
+}
+
+.sidebar li { 
+    padding: 12px; 
+    margin-bottom: 10px; 
+    background: #f1df7a; 
+    color: #1f1f1f; 
+    border-radius: 5px; 
+    cursor: pointer;
+}
+
+.sidebar li:hover, 
+.sidebar li.active { 
+    background: #3a3a3a; 
+    color: #f1df7a;
+}
+
+.main { 
+    flex: 1; 
+    padding: 25px; 
+}
+
+.header { 
+    display: flex; 
+    justify-content: space-between; 
+    margin-bottom: 20px;
+}
+
+.header h2 { 
+    color: #1f1f1f;
+}
+
+.header p { 
+    color: #555;
+}
+
+textarea { 
+    width: 100%; 
+    height: 160px; 
+    padding: 15px; 
+    border-radius: 6px; 
+    border: 1px solid #ccc; 
+    font-size: 14px;
+}
+
+
+
+.primary-btn {
+    display: block;
+    margin: 20px auto;           /* center it */
+    padding: 14px 35px;          /* slightly bigger */
+    font-size: 17px;             /* bigger text */
+    font-weight: 600;
+    background: #f1df7a;
+    color: #1f1f1f;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: 0.2s ease;
+}
+
+.primary-btn:hover {
+    background: #e6d163;
+    transform: translateY(-2px);
+}
+
+.results { 
+    margin-top: 25px; 
+    display: grid; 
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 15px;
+}
+
+.card { 
+    background: #f8f8f8; 
+    margin: 15px 0; 
+    border-radius: 10px; 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+    overflow: hidden;
+}
+
+.card-header { 
+    padding: 15px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    background-color: #f4e08d; 
+    display: flex; 
+    justify-content: space-between;
+}
+
+.card-body { 
+    padding: 15px; 
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.collapsible-body { 
+    max-height: 0; 
+    overflow: hidden; 
+    transition: max-height 0.4s ease; 
+    padding: 0 15px;
+}
+
+.collapsible-body.active { 
+    max-height: 500px; 
+    padding: 15px;
+}
+
+.toggle-icon { 
+    font-weight: bold; 
+    font-size: 18px;
+}
+
+.clickable { 
+    cursor: pointer; 
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.clickable:hover { 
+    transform: scale(1.02); 
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.hide { 
+    display: none !important;
+}
+
+@keyframes fadeIn { 
+    from { opacity: 0; } 
+    to { opacity: 1; }
+}
+
+.file-upload {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.file-btn {
+    margin-top: 10px;
+    padding: 12px 25px;
+    background: #f1df7a;
+    color: #1f1f1f;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.file-btn:hover {
+    background-color: #d8c05f;
+}
+
+.file-text {
+    font-size: 14px;
+    color: #555;
+    font-weight: 500;
+}
+
+.upload-btn {
+    margin-top: 10px;
+    padding: 12px 25px;
+    background: #f1df7a;
+    color: #1f1f1f;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.upload-btn:hover {
+    background-color: #d8c05f;
+}
+
+.save-btn {
+    margin-top: 10px;
+    padding: 8px 18px;
+    background: #f1df7a;
+    color: #1f1f1f;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.save-btn:hover {
+    background: #e6d163;
+    transform: translateY(-2px);
+}
+
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>⚖ CaseLogic AI</h2>
+    <ul>
+        <li onclick="showDashboard()" id="nav-dashboard">Dashboard</li>
+        <li onclick="showAnalyzer()" id="nav-analyze">Analyze Judgment</li>
+        <li onclick="showHistory()" id="nav-history">Case History</li>
+        <li onclick="showReports()" id="nav-reports">Saved Reports</li>
+        <li onclick="logout()">Logout</li>
+    </ul>
+</div>
+<div class="main">
+    <!-- DASHBOARD SECTION -->
+    <div id="dashboardSection">
+        <!-- ... dashboard layout unchanged ... -->
+        <div class="header">
+            <h2>Dashboard</h2>
+            <p>AI Legal Judgment System – Overview</p>
+        </div>
+        <div style="margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="dash-card">
+                <h4>📊 Case Overview</h4>
+                <canvas id="casesChart"></canvas>
+            </div>
+            <div class="dash-card">
+                <h4>🥧 Case Status</h4>
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+        <div class="dashboard-grid">
+            <div class="dash-card">
+                <h4>📁 Total Cases</h4>
+                <p id="totalCases">0</p>
+            </div>
+            <div class="dash-card">
+                <h4>💾 Saved Reports</h4>
+                <p id="savedReports">0</p>
+            </div>
+            <div class="dash-card">
+                <h4>🕒 Last Analysis</h4>
+                <p id="lastAnalysis">—</p>
+            </div>
+            <div class="dash-card">
+                <h4>🎯 AI Accuracy</h4>
+                <p id="accuracy">—%</p>
+            </div>
+        </div>
+    </div>
+   <!-- ANALYZER SECTION -->
+<div id="analyzeSection" style="display:none;">
+
+    <div class="header">
+        <h2>Judgment Analyzer</h2>
+        <p>AI-powered legal intelligence</p>
+    </div>
+
+    <!-- TEXT INPUT -->
+    <textarea id="judgmentText" placeholder="Paste legal judgment text here..."></textarea><br>
+
+    <div class="file-upload">
+    <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" hidden>
+
+    <label for="fileInput" class="file-btn">
+        Choose File
+    </label>
+
+    <span id="fileName" class="file-text">
+        No file chosen
+    </span>
+
+    <button type="button" class="upload-btn" onclick="uploadFile()">
+        Upload & Extract
+    </button>
+</div>
+
+    <!-- ANALYZE BUTTON -->
+   <button class="primary-btn" onclick="analyzeJudgment()">
+    Analyze Judgment
+</button>
+
+    <div class="results">
+        <!-- SHORT SUMMARY CARD -->
+        <div class="card clickable" onclick="openDetail('summary')">
+            <div class="card-header">
+                📌 Short Summary
+            </div>
+            <div class="card-body">
+                <p id="summaryPreview">
+                    AI-generated short summary will appear here.
+                </p>
+            </div>
+        </div>
+
+        <!-- LEGAL SECTIONS CARD -->
+        <div class="card clickable" onclick="openDetail('sections')">
+            <div class="card-header">
+                ⚖ Legal Sections
+            </div>
+            <div class="card-body">
+                <p id="sectionsPreview">
+                    Key legal sections will appear here.
+                </p>
+            </div>
+        </div>
+
+        <!-- ENTITIES CARD -->
+        <div class="card clickable" onclick="openDetail('entities')">
+            <div class="card-header">
+                👥 Entities
+            </div>
+            <div class="card-body">
+                <p id="entitiesPreview">
+                    Identified entities will appear here.
+                </p>
+            </div>
+        </div>
+
+        <!-- VERDICT CARD -->
+        <div class="card clickable" onclick="openDetail('verdict')">
+            <div class="card-header">
+                ✅ Verdict
+            </div>
+            <div class="card-body">
+                <p id="verdictPreview">
+                    Final verdict summary will appear here.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+    <div id="historySection" style="display:none;"></div>
+    <div id="reportsSection" style="display:none;"></div>
+</div>
+
+<script>
+let casesChart, statusChart;
+let lastAnalyzedCase = null;
+
+document.addEventListener("DOMContentLoaded", function () {
+    showAnalyzer();
+    restorePreviousAnalysis();
+});
+
+function setActiveNav(tab) {
+    ['nav-dashboard', 'nav-analyze', 'nav-history', 'nav-reports'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.classList.remove('active');
+    });
+    if (document.getElementById(tab)) document.getElementById(tab).classList.add('active');
+}
+
+function showDashboard() {
+    setActiveNav('nav-dashboard');
+    showSection('dashboardSection');
+    fetch("http://127.0.0.1:5000/dashboard")
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("totalCases").innerText = data.total_cases;
+            document.getElementById("savedReports").innerText = data.saved_reports;
+            document.getElementById("lastAnalysis").innerText = data.last_analysis;
+            document.getElementById("accuracy").innerText = (data.prediction_accuracy ?? 0) + "%";
+            if (casesChart) casesChart.destroy(); if (statusChart) statusChart.destroy();
+            casesChart = new Chart(document.getElementById("casesChart"), {
+                type: "bar",
+                data: { labels: ["Total Cases", "Saved Reports"], datasets: [{ label: "Count", data: [data.total_cases, data.saved_reports], backgroundColor: ["#f1df7a", "#1f1f1f"] }] }
+            });
+            statusChart = new Chart(document.getElementById("statusChart"), {
+                type: "pie",
+                data: { labels: ["Pending", "Overdue"], datasets: [{ data: [data.pending_cases ?? 0, data.overdue_cases ?? 0], backgroundColor: ["#f1df7a", "#ff6b6b"] }] }
+            });
+        });
+}
+
+function showAnalyzer() {
+    setActiveNav('nav-analyze');
+    showSection('analyzeSection');
+}
+
+function showSection(visibleId) {
+    ["dashboardSection","analyzeSection","historySection","reportsSection"].forEach(id => {
+        document.getElementById(id).style.display = (id === visibleId ? "block" : "none");
+    });
+}
+
+function analyzeJudgment() {
+
+    const text = document.getElementById("judgmentText").value;
+
+    if (!text.trim()) {
+        alert("Please paste a judgment first");
+        return;
+    }
+fetch("http://127.0.0.1:5000/analyze", {
+    method: "POST",
+    headers: { 
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        judgment: text,
+        file_name: sessionStorage.getItem("uploadedFileName") || null
+    })
+})
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+        return response.json();
+    })
+    .then(data => {
+
+        console.log("Backend Response:", data);
+
+        // ✅ Save full data
+        lastAnalyzedCase = data;
+        sessionStorage.setItem("caseData", JSON.stringify(data));
+        sessionStorage.setItem("judgmentText", text);
+
+        // SHORT SUMMARY
+        document.getElementById("summaryPreview").innerText =
+            data.summary
+                ? data.summary.substring(0, 150) + "..."
+                : "No summary generated.";
+
+        // LEGAL SECTIONS
+        document.getElementById("sectionsPreview").innerText =
+            (Array.isArray(data.legal_sections) && data.legal_sections.length)
+                ? data.legal_sections.map(s => s.section).join(', ')
+                : "No key sections detected.";
+
+        // ENTITIES
+        document.getElementById("entitiesPreview").innerText =
+            (Array.isArray(data.entities) && data.entities.length)
+                ? data.entities.map(e => e.name || e).join(', ')
+                : "No entities detected.";
+
+        // VERDICT
+        document.getElementById("verdictPreview").innerText =
+            data.verdict
+                ? data.verdict.substring(0, 100) + "..."
+                : "No verdict detected.";
+
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        alert("Backend error. Check Flask terminal.");
+    });
+}
+
+function restorePreviousAnalysis() {
+
+    const savedData = sessionStorage.getItem("caseData");
+    const savedText = sessionStorage.getItem("judgmentText");
+
+    if (!savedData) return;
+
+    const data = JSON.parse(savedData);
+    lastAnalyzedCase = data;
+
+    if (savedText) {
+        document.getElementById("judgmentText").value = savedText;
+    }
+
+    document.getElementById("summaryPreview").innerText =
+        data.summary
+            ? data.summary.substring(0, 150) + "..."
+            : "No summary generated.";
+
+    document.getElementById("sectionsPreview").innerText =
+        Array.isArray(data.legal_sections) && data.legal_sections.length
+            ? data.legal_sections.map(s => s.section).join(', ')
+            : "No key sections detected.";
+
+    document.getElementById("entitiesPreview").innerText =
+        Array.isArray(data.entities) && data.entities.length
+            ? data.entities.map(e => e.name).join(', ')
+            : "No entities detected.";
+
+    document.getElementById("verdictPreview").innerText =
+        data.verdict
+            ? data.verdict.substring(0, 100) + "..."
+            : "No verdict detected.";
+}
+
+function openDetail(type) {
+
+    if (!lastAnalyzedCase) {
+        alert("Please analyze a case first.");
+        return;
+    }
+
+    sessionStorage.setItem("selectedDetail", type);
+sessionStorage.setItem("caseData", JSON.stringify(lastAnalyzedCase));
+
+    window.location.href = "details.html";
+}
+
+
+// History
+function showHistory() {
+    setActiveNav('nav-history');
+    showSection('historySection');
+    resetAnalyzerFields();
+    const section = document.getElementById('historySection');
+    section.innerHTML = "<h2>Case History</h2><p>Loading...</p>";
+    fetch("http://127.0.0.1:5000/history")
+    .then(res => res.json())
+    .then(data => {
+        let html = "<h2>Case History</h2>";
+        data.forEach(caseItem => {
+            html += `<div class="card">
+                <h3>${caseItem.summary}</h3>
+                <p><strong>Date:</strong> ${caseItem.timestamp}</p>
+                <button class="save-btn" onclick="saveReport('${caseItem.id}');event.stopPropagation();">
+    Save Report
+</button>
+            </div>`;
+        });
+        section.innerHTML = html;
+    });
+}
+
+// Reports
+function showReports() {
+    setActiveNav('nav-reports');
+    showSection('reportsSection');
+    resetAnalyzerFields();
+    const section = document.getElementById('reportsSection');
+    section.innerHTML = "<h2>Saved Reports</h2><p>Loading...</p>";
+    fetch("http://127.0.0.1:5000/saved-reports")
+    .then(res => res.json())
+    .then(data => {
+        let html = "<h2>Saved Reports</h2>";
+        data.forEach(caseItem => {
+            html += `<div class="card">
+                <h3>${caseItem.summary}</h3>
+                <p><strong>Date:</strong> ${caseItem.timestamp}</p>
+            </div>`;
+        });
+        section.innerHTML = html;
+    });
+}
+
+function saveReport(caseId) {
+    fetch(`http://127.0.0.1:5000/save-report/${caseId}`, { method: "POST" })
+        .then(res => res.json())
+        .then(data => { alert(data.message); });
+}
+
+function logout() {
+    window.location.replace("login.html");
+}
+
+function resetAnalyzerFields() {
+
+    document.getElementById("judgmentText").value = "";
+
+    document.getElementById("summaryPreview").innerText =
+        "AI-generated short summary will appear here.";
+
+    document.getElementById("sectionsPreview").innerText =
+        "Key legal sections will appear here.";
+
+    document.getElementById("entitiesPreview").innerText =
+        "Identified entities will appear here.";
+
+    document.getElementById("verdictPreview").innerText =
+        "Final verdict summary will appear here.";
+
+    lastAnalyzedCase = null;
+}
+
+function uploadFile() {
+
+    const fileInput = document.getElementById("fileInput");
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+        alert("Please select a file first.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+
+    fetch("http://127.0.0.1:5000/upload", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Upload failed");
+        }
+        return response.json();
+    })
+    .then(data => {
+
+        console.log("UPLOAD RESPONSE:", data);
+
+        if (data.text) {
+    document.getElementById("judgmentText").value = data.text;
+
+    // SAVE FILE NAME
+    sessionStorage.setItem("uploadedFileName", data.file_name);
+
+    alert("File content extracted successfully.");
+}
+
+    })
+    .catch(error => {
+        console.error("UPLOAD ERROR:", error);
+        alert("Upload error.");
+    });
+}
+</script>
+<script>
+document.getElementById("fileInput").addEventListener("change", function() {
+    const fileName = this.files.length > 0 
+        ? this.files[0].name 
+        : "No file chosen";
+
+    document.getElementById("fileName").textContent = fileName;
+});
+</script>
+</body>
+</html>

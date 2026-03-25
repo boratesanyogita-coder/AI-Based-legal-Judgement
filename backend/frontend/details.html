@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Case Details</title>
+
+<style>
+body {
+    font-family: "Segoe UI", sans-serif;
+    background:#f4f6f8;
+    padding:40px;
+}
+
+.container {
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.1);
+    max-width:1000px;
+    margin:auto;
+}
+
+h2 {
+    margin-bottom:25px;
+    color:#1f1f1f;
+}
+
+.detail-block {
+    margin-bottom:25px;
+    padding:18px;
+    background:#f9f9f9;
+    border-left:6px solid #f1df7a;
+    border-radius:8px;
+}
+
+.detail-title {
+    font-weight:bold;
+    font-size:18px;
+    margin-bottom:10px;
+}
+
+.back-btn {
+    margin-top:30px;
+    padding:12px 25px;
+    background:#f1df7a;
+    color:#1f1f1f;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:15px;
+}
+
+.back-btn:hover {
+    background:#e6d163;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2 id="pageTitle">Case Details</h2>
+    <div id="contentArea"></div>
+    <button class="back-btn" onclick="goBack()">⬅ Back to Analyzer</button>
+</div>
+
+<script>
+
+const type = sessionStorage.getItem("selectedDetail");
+const rawData = sessionStorage.getItem("caseData");
+
+const title = document.getElementById("pageTitle");
+const content = document.getElementById("contentArea");
+
+// If no case data
+if (!rawData) {
+    alert("No case data found.");
+    window.location.href = "analyzer.html";
+}
+
+// Parse safely
+let data;
+try {
+    data = JSON.parse(rawData);
+} catch (err) {
+    alert("Invalid case data.");
+    window.location.href = "analyzer.html";
+}
+
+// If no selected detail type
+if (!type) {
+    content.innerHTML = "<p>No detail selected.</p>";
+}
+
+/* ======================================
+   SUMMARY PAGE
+====================================== */
+if (type === "summary") {
+
+    title.innerText = "📌 Full Case Summary";
+
+    const summary = data.detailed_summary || {};
+
+    content.innerHTML = `
+        <div class="detail-block">
+            <div class="detail-title">Facts</div>
+            <div>${summary.facts || "No facts available."}</div>
+        </div>
+
+        <div class="detail-block">
+            <div class="detail-title">Legal Issues</div>
+            <div>${summary.legal_issues || "No legal issues identified."}</div>
+        </div>
+
+        <div class="detail-block">
+            <div class="detail-title">Court Analysis</div>
+            <div>${summary.court_analysis || "No court analysis available."}</div>
+        </div>
+
+        <div class="detail-block">
+            <div class="detail-title">Conclusion</div>
+            <div>${summary.conclusion || "No conclusion available."}</div>
+        </div>
+    `;
+}
+
+/* ======================================
+   LEGAL SECTIONS PAGE
+====================================== */
+else if (type === "sections") {
+
+    title.innerText = "⚖ Legal Sections & Interpretation";
+
+    if (Array.isArray(data.legal_sections) && data.legal_sections.length > 0) {
+
+        content.innerHTML = data.legal_sections.map(section => `
+            <div class="detail-block">
+                <div class="detail-title">${section.section || "Unnamed Section"}</div>
+                <div>${section.explanation || "No explanation provided."}</div>
+            </div>
+        `).join("");
+
+    } else {
+        content.innerHTML = "<p>No legal sections detected.</p>";
+    }
+}
+
+/* ======================================
+   ENTITIES PAGE
+====================================== */
+else if (type === "entities") {
+
+    title.innerText = "👥 Detailed Entity Analysis";
+
+    if (Array.isArray(data.entities) && data.entities.length > 0) {
+
+        content.innerHTML = data.entities.map(entity => `
+            <div class="detail-block">
+                <div class="detail-title">${entity.name || "Unknown Entity"}</div>
+                <div><strong>Role:</strong> ${entity.role || "Not specified"}</div>
+                <div style="margin-top:8px;">
+                    <strong>Impact:</strong> ${entity.impact || "No impact explanation provided."}
+                </div>
+            </div>
+        `).join("");
+
+    } else {
+        content.innerHTML = "<p>No entities identified.</p>";
+    }
+}
+
+/* ======================================
+   VERDICT PAGE
+====================================== */
+else if (type === "verdict") {
+
+    title.innerText = "✅ Detailed Verdict & Judicial Reasoning";
+
+    content.innerHTML = `
+        <div class="detail-block">
+            <div class="detail-title">Final Verdict</div>
+            <div>${data.verdict || "No verdict available."}</div>
+        </div>
+
+        <div class="detail-block">
+            <div class="detail-title">Detailed Reasoning</div>
+            <div>${data.verdict_details || "No detailed reasoning available."}</div>
+        </div>
+    `;
+}
+
+/* ======================================
+   BACK FUNCTION
+====================================== */
+function goBack() {
+    sessionStorage.setItem("selectedDetail", "back"); 
+    window.location.href = "analyzer.html";
+}
+
+</script>
+
+</body>
+</html>
